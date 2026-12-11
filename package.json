@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist"
+    "deploy": "gh-pages -d dist --add",
+    "deploy:controle": "npm --prefix controle ci && npm --prefix controle run build && gh-pages -d controle/dist --dest controle --add"
   },
   "dependencies": {
     "framer-motion": "^12.39.0",

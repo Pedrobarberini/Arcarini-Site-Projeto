@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">arcarini</string>
+    <string name="title_activity_main">arcarini</string>
+    <string name="package_name">com.arcarini.controller</string>
+    <string name="custom_url_scheme">com.arcarini.controller</string>
+</resources>

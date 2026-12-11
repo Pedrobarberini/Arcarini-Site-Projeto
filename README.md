@@ -121,3 +121,11 @@ Desenvolvido por **Pedro Barberini**
 ## 📄 Licença
 
 Este projeto está sob a licença MIT.
+
+## Controle arcarini
+
+O app de controle web com Capacitor está em [`controle/`](./controle/README.md).
+
+- Prévia publicada: https://pedrobarberini.github.io/Arcarini-Site-Projeto/controle/
+- Publicar o controle: `npm ci` e `npm run deploy:controle`.
+- O deploy do site principal usa `--add` para preservar a pasta do controle.
