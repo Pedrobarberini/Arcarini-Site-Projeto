@@ -79,3 +79,18 @@ describe('Capacitor BLE transport', () => {
     }
   });
 });
+
+
+it('sends both native stick axes and flushes the center commands before disconnecting', async () => {
+  const events:unknown[]=[];
+  ble.write.mockImplementation(async (_device,_service,_char,data)=>{events.push(decode(data));});
+  ble.disconnect.mockImplementation(async()=>{events.push('disconnect');});
+  const connection=await connectNativeBluetooth(service,characteristic,vi.fn());
+  connection.sendAxes('L',100,-50);
+  await vi.waitFor(()=>expect(events).toContainEqual({a:[0,100,-50]}));
+  connection.sendAxes('R',-40,70);
+  await vi.waitFor(()=>expect(events).toContainEqual({a:[1,-40,70]}));
+  connection.sendAxes('L',0,0);connection.sendAxes('R',0,0);connection.close();
+  await vi.waitFor(()=>expect(events.at(-1)).toBe('disconnect'));
+  expect(events).toContainEqual({a:[0,0,0]});expect(events).toContainEqual({a:[1,0,0]});
+});

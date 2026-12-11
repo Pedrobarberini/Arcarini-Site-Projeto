@@ -32,7 +32,7 @@ No navegador, uma página HTTPS exige `wss://` com certificado confiável. Para 
 
 Na web, Web Bluetooth exige HTTPS ou localhost e navegador compatível, como Chrome no Android/desktop ou Edge desktop. A disponibilidade varia conforme plataforma; Safari/iOS não oferece suporte direto. No aplicativo empacotado com Capacitor, Android e iOS usam o plugin nativo `@capacitor-community/bluetooth-le`, sem depender do Web Bluetooth. Bluetooth clássico, SPP e pareamento automático não são implementados. Não há descoberta de redes Wi-Fi nem provisionamento de senha: o console precisa estar acessível pela rede previamente.
 
-## Protocolo de comandos v1
+## Protocolo de comandos v1.1
 
 Cada pressionamento ou soltura produz um objeto JSON UTF-8 em uma mensagem WebSocket ou escrita GATT, sem delimitador adicional:
 
@@ -42,15 +42,34 @@ Cada pressionamento ou soltura produz um objeto JSON UTF-8 em uma mensagem WebSo
 
 `v: 1` significa pressionado, `v: 0` significa solto. `b` pode ser `UP`, `DOWN`, `LEFT`, `RIGHT`, `A`, `B`, `X`, `Y`, `L1`, `R1`, `L2`, `R2`, `START` ou `SELECT`. O maior pacote tem 20 bytes e cabe no payload ATT padrão. Escritas Bluetooth são serializadas para preservar a ordem. O app não envia informações pessoais.
 
+### Analógicos (extensão v1.1)
+
+Os comandos digitais acima permanecem iguais. Cada analógico envia um pacote próprio:
+
+```json
+{"a":[0,75,-30]}
+```
+
+- `a[0]`: `0` para esquerdo (L), `1` para direito (R).
+- `a[1]`: eixo X inteiro entre `-100` (esquerda) e `100` (direita).
+- `a[2]`: eixo Y inteiro entre `-100` (cima) e `100` (baixo).
+- `{"a":[0,0,0]}` ou `{"a":[1,0,0]}` retorna o respectivo analógico ao centro.
+
+O pacote máximo tem 19 bytes, compatível com o payload BLE padrão. O movimento é limitado a um círculo e usa uma zona neutra de 12%, com intensidade proporcional fora dela. O app envia no máximo cerca de 30 amostras por segundo por analógico; o comando final de centro não é atrasado pelo limitador. Na fila Bluetooth, amostras pendentes do mesmo analógico são substituídas pela mais recente para evitar atraso em conexões lentas. Pressionamentos e solturas digitais são preservados.
+
+O firmware precisa interpretar o campo `a` para que os jogos recebam os eixos; um firmware que entenda apenas `b`/`v` continuará recebendo os botões digitais, mas precisará dessa extensão para os analógicos. Este formato é o contrato inicial do app e deve ser ajustado se a equipe do console já tiver outro protocolo. Não foi validado em console físico.
+
 O console deve manter o estado independente de cada botão para permitir combinações. Ao receber uma soltura, deve remover o botão do estado ativo. O firmware deve liberar todos os botões quando a conexão cair e implementar um watchdog para perda abrupta de comunicação; a página pode ser encerrada sem conseguir enviar a última soltura. Autenticação, autorização e criptografia da conexão Wi-Fi devem ser definidas na integração com o console; não exponha este protocolo de desenvolvimento diretamente à internet.
 
-O app libera os botões ao perder foco, ocultar a aba, colocar o app nativo em segundo plano, cancelar um toque, abrir um modal, trocar de página ou desconectar manualmente. A tela de jogo é horizontal e mostra somente os botões digitais, com alvos de toque ampliados e sem carcaça ou analógicos decorativos. Conexão, histórico e preferências ficam em diálogos, acessíveis pela barra compacta. O histórico mostra o número de pressionamentos e a duração da sessão. Não há telemetria de bateria ou latência, nem eixos analógicos.
+O app centraliza os analógicos e libera os botões ao perder foco, ocultar a aba, colocar o app nativo em segundo plano, cancelar um toque, abrir um modal, trocar de página ou desconectar manualmente. A tela de jogo é horizontal e mostra botões digitais e dois analógicos funcionais, com alvos de toque ampliados e sem carcaça decorativa. Conexão, histórico e preferências ficam em diálogos, acessíveis pela barra compacta. O histórico mostra o número de pressionamentos e a duração da sessão. Não há telemetria de bateria ou latência. Em telas muito estreitas (menos de 660 px), o botão de troca na barra alterna entre o analógico esquerdo e o direcional, mantendo o analógico direito e A/B/X/Y visíveis.
 
 ## Teclado
 
 | Ação | Teclas |
 | --- | --- |
 | Direcional | Setas ou W A S D |
+| Analógico L ou R | Focar o analógico com Tab e usar as setas |
+| Centralizar analógico | Soltar o toque/tecla, Home ou Escape |
 | A / B / X / Y | K / L / J / I |
 | L1 / R1 | Q / E |
 | L2 / R2 | 1 / 3 |
@@ -62,7 +81,9 @@ O app libera os botões ao perder foco, ocultar a aba, colocar o app nativo em s
 - `src/connection.ts`: seleção do transporte, Web Bluetooth e WebSocket.
 - `src/native-bluetooth.ts`: transporte BLE GATT nativo com fila de escrita.
 - `src/platform.ts`: feedback tátil e ciclo de vida com Capacitor.
-- `src/protocol.ts`: codificação de comandos e validação dos UUIDs.
+- `src/protocol.ts`: comandos digitais, eixos, normalização do arraste e UUIDs.
+- `src/AnalogStick.tsx`: toque, arraste, captura de ponteiro e teclado dos analógicos.
+- `src/write-queue.ts`: serialização Bluetooth e consolidação de amostras de eixos.
 - `capacitor.config.ts`: identidade do app, ativos web e configuração nativa.
 - `android/` e `ios/`: projetos nativos gerados pelo Capacitor.
 - `src/style.css`: interface responsiva e gamepad.

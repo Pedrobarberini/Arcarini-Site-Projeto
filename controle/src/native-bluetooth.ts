@@ -1,6 +1,7 @@
 import { BleClient } from '@capacitor-community/bluetooth-le';
 import type { Connection } from './connection';
-import { packet } from './protocol';
+import { axisPacket, packet } from './protocol';
+import { createWriteQueue } from './write-queue';
 
 export async function connectNativeBluetooth(service: string, characteristic: string, onClose: () => void): Promise<Connection> {
   await BleClient.initialize({ androidNeverForLocation: true });
@@ -21,29 +22,30 @@ export async function connectNativeBluetooth(service: string, characteristic: st
       throw new Error('A característica Bluetooth configurada não foi encontrada ou não permite escrita.');
     }
     if (closed) throw new Error('O console desconectou durante o pareamento. Tente novamente.');
-    let queue = Promise.resolve();
     let closing = false;
+    const queue = createWriteQueue(async text => {
+      if (closed) return;
+      const bytes = new TextEncoder().encode(text);
+      const data = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      if (target.properties.write) await BleClient.write(device.deviceId, service, characteristic, data, { timeout: 3000 });
+      else await BleClient.writeWithoutResponse(device.deviceId, service, characteristic, data, { timeout: 3000 });
+    }, () => {
+      finish();
+      void BleClient.disconnect(device.deviceId).catch(() => {});
+    });
 
     return {
       name: device.name || 'Console Bluetooth',
       send: (button, pressed) => {
         if (closed || closing) return;
-        const bytes = new TextEncoder().encode(packet(button, pressed));
-        const data = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-        queue = queue.then(async () => {
-          if (closed) return;
-          if (target.properties.write) await BleClient.write(device.deviceId, service, characteristic, data, { timeout: 3000 });
-          else await BleClient.writeWithoutResponse(device.deviceId, service, characteristic, data, { timeout: 3000 });
-        }).catch(() => {
-          finish();
-          void BleClient.disconnect(device.deviceId).catch(() => {});
-        });
+        queue.push(packet(button, pressed));
       },
+      sendAxes: (stick, x, y) => { if (!closed && !closing) queue.push(axisPacket(stick, x, y), stick); },
       close: () => {
         if (closing) return;
         closing = true;
         // Flush queued releases before disconnecting the native transport.
-        void queue.then(() => BleClient.disconnect(device.deviceId)).catch(() => {}).finally(finish);
+        void queue.flush().then(() => BleClient.disconnect(device.deviceId)).catch(() => {}).finally(finish);
       },
     };
   } catch (error) {

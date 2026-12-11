@@ -1,10 +1,11 @@
 import { isNative } from './platform';
-import { normalizeUuid, packet } from './protocol';
-import type { Button } from './protocol';
+import { axisPacket, normalizeUuid, packet } from './protocol';
+import type { Button, Stick } from './protocol';
+import { createWriteQueue } from './write-queue';
 export type { Button } from './protocol';
 export type Settings = { url: string; service: string; characteristic: string; vibration: boolean; sounds: boolean };
 export const defaults: Settings = { url: 'ws://192.168.4.1:81', service: '', characteristic: '', vibration: true, sounds: false };
-export type Connection = { name: string; send: (button: Button, pressed: boolean) => void; close: () => void };
+export type Connection = { name: string; send: (button: Button, pressed: boolean) => void; sendAxes: (stick: Stick, x: number, y: number) => void; close: () => void };
 
 export async function connectWifi(url: string, onClose: () => void): Promise<Connection> {
   const parsed = new URL(url);
@@ -17,6 +18,8 @@ export async function connectWifi(url: string, onClose: () => void): Promise<Con
       clearTimeout(timeout);
       resolve({ name: parsed.hostname, send: (button, pressed) => {
         if (socket.readyState === WebSocket.OPEN) socket.send(packet(button, pressed));
+      }, sendAxes: (stick, x, y) => {
+        if (socket.readyState === WebSocket.OPEN) socket.send(axisPacket(stick, x, y));
       }, close: () => socket.close() });
     };
     socket.onerror = () => { clearTimeout(timeout); reject(new Error('Não foi possível conectar. Confira a rede, o endereço e o servidor WebSocket do console.')); };
@@ -42,16 +45,19 @@ export async function connectBluetooth(settings: Settings, onClose: () => void):
     const service = await server.getPrimaryService(serviceId);
     const characteristic = await service.getCharacteristic(characteristicId);
     if (!characteristic.properties.write && !characteristic.properties.writeWithoutResponse) throw new Error('A característica Bluetooth não permite escrita.');
-    let queue = Promise.resolve();
     let closed = false;
+    let closing = false;
     device.addEventListener('gattserverdisconnected', () => { closed = true; onClose(); });
-    return { name: device.name || 'Console Bluetooth', send: (button, pressed) => {
-      const data = new TextEncoder().encode(packet(button, pressed));
-      queue = queue.then(async () => {
-        if (closed) return;
-        if (characteristic.properties.write && characteristic.writeValueWithResponse) await characteristic.writeValueWithResponse(data);
-        else if (characteristic.writeValueWithoutResponse) await characteristic.writeValueWithoutResponse(data);
-      }).catch(() => { closed = true; device.gatt?.disconnect(); onClose(); });
-    }, close: () => { void queue.finally(() => device.gatt?.disconnect()); } };
+    const queue = createWriteQueue(async text => {
+      if (closed) return;
+      const data = new TextEncoder().encode(text);
+      if (characteristic.properties.write && characteristic.writeValueWithResponse) await characteristic.writeValueWithResponse(data);
+      else if (characteristic.writeValueWithoutResponse) await characteristic.writeValueWithoutResponse(data);
+    }, () => { closed = true; device.gatt?.disconnect(); onClose(); });
+    return { name: device.name || 'Console Bluetooth',
+      send: (button, pressed) => { if (!closed && !closing) queue.push(packet(button, pressed)); },
+      sendAxes: (stick, x, y) => { if (!closed && !closing) queue.push(axisPacket(stick, x, y), stick); },
+      close: () => { closing = true; void queue.flush().then(() => device.gatt?.disconnect()); },
+    };
   } catch (error) { device.gatt?.disconnect(); throw error; }
 }
