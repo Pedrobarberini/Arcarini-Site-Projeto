@@ -1,0 +1,54 @@
+/* Model-specific layouts keep the game surface free of settings panels. */
+.gestures-button.enabled{color:#f1cf60;background:#4c492e}
+.settings-shortcuts{display:flex;flex-wrap:wrap;gap:9px;padding-top:20px}
+.wide-dialog{max-width:740px}
+.model-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.model-card{display:flex;flex-direction:column;text-align:left;gap:14px;padding:16px;background:#dfdfd3;color:#404a43;border:2px solid #b1b7a6;border-radius:2px;box-shadow:0 4px 0 #b8bba9}
+.model-card:hover{background:#ececdb;border-color:#727f65}
+.model-card[aria-pressed=true]{border-color:#a3382c;background:#ede5d7;box-shadow:0 4px 0 #a3382c}
+.model-card>strong{font:400 11px/1.8 var(--pixel-font);color:#3d433b}
+.model-card>span:not(.model-preview){font-size:11px;line-height:1.8;min-height:60px}
+.model-card>small{font:400 8px/1.8 var(--pixel-font);margin-top:auto;color:#6e7e59}
+.model-card[aria-pressed=true]>small{color:#a3382c}
+.model-preview{height:70px;width:100%;position:relative;display:block;background:#c5c8ba;border:2px solid #aaaf9e}
+.preview-cross{position:absolute;width:31px;height:31px;top:15px;left:15px;background:#34383d;clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%)}
+.preview-menus{position:absolute;left:39%;top:39%;display:flex;gap:5px}.preview-menus i{width:13px;height:5px;background:#6c7567}
+.preview-buttons{position:absolute;right:9px;top:13px;display:grid;grid-template-columns:15px 15px;gap:5px;transform:rotate(-15deg)}
+.preview-buttons i{width:15px;height:15px;border-radius:50%;background:#c83b35}.preview-buttons i:nth-child(2){background:#e0b940}.preview-buttons i:nth-child(3){background:#2f66b3}.preview-buttons i:nth-child(4){background:#247654}
+.preview-nes .preview-buttons{top:26px;right:13px}.preview-nes .preview-buttons i{background:#c83b35}
+.preview-sticks{position:absolute;bottom:6px;left:36%;display:flex;gap:18px}.preview-sticks i{width:15px;height:15px;border:3px solid #85917b;border-radius:50%;background:#414747}
+.model-snes .gamepad,.model-nes .gamepad{--button-size:clamp(48px,min(10cqw,23cqh),110px);grid-template-columns:minmax(0,1fr) minmax(104px,.65fr) minmax(0,1fr);column-gap:clamp(14px,3cqw,45px)}
+.model-snes .gamepad .shoulder-right{grid-column:3}.model-snes .gamepad .dpad,.model-nes .gamepad .dpad{display:grid;grid-column:1}
+.model-snes .gamepad .face-buttons,.model-nes .gamepad .face-buttons{grid-column:3}
+.model-snes .gamepad .middle-controls,.model-nes .gamepad .middle-controls{grid-column:2;grid-row:1/3;flex-direction:column;align-self:center;gap:18px}
+.model-snes .gamepad .menu-button,.model-nes .gamepad .menu-button{width:100%;height:55px;min-height:44px;font-size:10px}
+.model-nes .gamepad .dpad,.model-nes .gamepad .face-buttons{grid-row:1/3}
+.model-nes .gamepad .face-buttons{display:grid;grid-template-columns:repeat(2,var(--button-size));grid-template-rows:var(--button-size);gap:15px}
+.model-nes .gamepad .face-b{grid-column:1;grid-row:1;--button-fill:#c83b35;--button-edge:#8b2623;--button-ink:#f4f0e7}
+.model-nes .gamepad .face-a{grid-column:2;grid-row:1}
+.model-nes .play-stage{background-color:#bfc2ba}
+.gesture-pad{grid-column:1/4;grid-row:2;min-width:0;height:calc(100% - 12px);max-height:380px;align-self:center;position:relative;border:2px dashed #88967b;background:#d9dece88;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px 45px;gap:15px;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;color:#576e47;cursor:move;outline-offset:4px}
+.gesture-pad>strong{font:400 clamp(10px,1.6cqw,15px)/1.8 var(--pixel-font)}
+.gesture-pad>span:not(.gesture-arrow){font-size:11px;line-height:1.6}
+.gesture-pad>small{font-size:10px;line-height:1.7;max-width:300px;color:#64775a}
+.gesture-arrow{position:absolute;color:#89987a;font-size:23px;pointer-events:none}.gesture-arrow-up{top:7px}.gesture-arrow-down{bottom:7px}.gesture-arrow-left{left:12px;top:45%}.gesture-arrow-right{right:12px;top:45%}
+.gamepad.gestures-enabled .dpad,.gamepad.gestures-enabled .analog-stick{display:none}
+.model-snes .gamepad.gestures-enabled .gesture-pad,.model-nes .gamepad.gestures-enabled .gesture-pad{grid-column:1/3}
+.model-snes .gamepad.gestures-enabled .middle-controls,.model-nes .gamepad.gestures-enabled .middle-controls{grid-row:1;flex-direction:row;align-self:stretch;gap:8px}
+.model-snes .gamepad.gestures-enabled .menu-button,.model-nes .gamepad.gestures-enabled .menu-button{height:100%;width:50%;font-size:8px}
+.model-nes .gamepad.gestures-enabled .face-buttons{grid-row:2}
+.gesture-mappings{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px}
+.gesture-mappings label{display:block;font-size:11px;line-height:1.6;color:#4d5947}
+.gesture-mappings select{display:block;width:100%;margin-top:7px;padding:11px 8px;border:2px solid #b0b6a3;border-radius:0;background:#faf8ec;color:#2a3a2c;font:inherit;min-height:43px}
+.range-label{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;font-size:11px;gap:10px;margin-top:23px;color:#4b5945}
+.range-label strong{font-weight:500;color:#8a4436}.range-label input{width:100%;accent-color:#a3382c}
+@media(max-width:1100px){.play-toolbar .session-badge{display:none}}
+@media(max-width:760px){.play-tools button[aria-label="Atividade"],.play-tools button[aria-label="Usar teclado"]{display:none}.model-grid{gap:9px}.model-card{padding:12px}.model-card>strong{font-size:10px}.model-card>span:not(.model-preview){font-size:10px}}
+@media(max-width:659px) and (orientation:landscape){.gamepad.gestures-enabled .gesture-pad{grid-column:1/3}.model-snes .gamepad .dpad,.model-nes .gamepad .dpad{display:grid}.model-snes .gamepad .menu-button,.model-nes .gamepad .menu-button{font-size:8px}.gesture-pad{padding:12px 25px;gap:10px}.gesture-pad>strong{font-size:10px}.gesture-pad>small{display:none}.gesture-pad>svg{width:22px;height:22px}}
+@media(max-height:330px){.model-snes .gamepad,.model-nes .gamepad{--button-size:48px}.gesture-pad{padding:10px 28px;gap:9px}.gesture-pad>small{display:none}.gesture-pad>svg{width:22px;height:22px}}
+@media(orientation:portrait) and (max-width:900px){.play-tools button[aria-label="Expandir controle"]{display:none}.model-grid{grid-template-columns:1fr}.model-card{display:grid;grid-template-columns:100px 1fr;gap:8px 14px;padding:13px}.model-preview{grid-row:1/4;align-self:center;height:70px}.model-card>span:not(.model-preview){min-height:0}.model-card>strong{font-size:10px}.model-card>small{font-size:7px}.preview-cross{left:6px;width:23px;height:23px;top:19px}.preview-buttons{right:5px;grid-template-columns:11px 11px;gap:4px}.preview-buttons i{width:11px;height:11px}.preview-menus{left:35%;gap:3px}.preview-menus i{width:8px}.preview-sticks{gap:10px;left:33%}.preview-nes .preview-buttons{right:8px}.gesture-mappings{gap:12px}}
+/* A gesture surface must never share its hit area with hidden directional inputs. */
+.play-app .gamepad.gestures-enabled .dpad,.play-app .gamepad.gestures-enabled .analog-stick{display:none}
+.toast{pointer-events:none}.toast>button{pointer-events:auto}
+.model-nes .gamepad .face-buttons{--face-size:clamp(60px,min(11cqw,23cqh),120px);grid-template-columns:repeat(2,var(--face-size));grid-template-rows:var(--face-size)}
+.model-nes .gamepad .face{font-size:clamp(25px,4cqw,42px)}

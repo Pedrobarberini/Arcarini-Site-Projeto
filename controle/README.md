@@ -87,11 +87,36 @@ O app centraliza os analógicos e libera os botões ao perder foco, ocultar a ab
 - `capacitor.config.ts`: identidade do app, ativos web e configuração nativa.
 - `android/` e `ios/`: projetos nativos gerados pelo Capacitor.
 - `src/style.css`: interface responsiva e gamepad.
+- `src/controls.css`: layouts selecionáveis de Arcarini, Super Nintendo e Nintendinho.
+- `src/control-preferences.ts`: modelos, botões disponíveis, validação e persistência de gestos.
+- `src/GesturePad.tsx`: reconhecimento de deslizes, toques e toques longos.
 - `src/retro.css`: tema 8-bit, tipografia pixelada, neutros NES e cores de ação do Super Nintendo.
 - `tests/`: verificações de interação e transporte.
 
 Para integração final com o hardware, confirme os UUIDs BLE, endereço WebSocket e protocolo de entrada com a equipe do console. A conexão com um console físico ainda precisa ser validada.
 
+
+## Modelos e gestos na tela
+
+Use o ícone de gamepad na barra ou **Configurações → Modelo de controle** para escolher:
+
+- **Arcarini**: dois analógicos, direcional, A/B/X/Y, L1/L2/R1/R2, Start e Select.
+- **Super Nintendo**: direcional, A/B/X/Y, L/R, Start e Select. L/R usam os comandos `L1` e `R1` no protocolo.
+- **Nintendinho**: direcional, A/B, Start e Select.
+
+A troca de modelo libera todos os comandos ativos. Teclas de botões ausentes no modelo são ignoradas, e não são enviados eixos nos modelos clássicos. A escolha é salva no navegador.
+
+No ícone de mão ou em **Configurações → Gestos na tela**, ative a área de gestos e escolha as ações de cada deslize, toque e toque longo. Por padrão, deslizar controla as quatro direções, toque aciona A e toque longo mantém B. A distância do deslize é ajustável entre 20 e 100 px, e o toque longo entre 250 e 800 ms. É possível definir um gesto como **Sem ação**.
+
+- Deslize e mantenha o dedo para manter a direção/ação; solte para liberar.
+- Mover em outra direção libera a ação anterior antes de pressionar a nova.
+- Toques rápidos enviam um pressionamento e uma soltura após 100 ms.
+- Toques longos mantêm o botão pressionado até soltar ou cancelar.
+- A área de gestos aceita um dedo por vez e pode ser combinada com outros dedos nos botões de ação.
+- Cancelamento do toque, perda de foco, rotação, abertura de configurações, troca de modelo e desconexão liberam as ações.
+- Os mapeamentos oferecem apenas botões do modelo atual. Ao trocar para um modelo que não tenha um botão mapeado, esse gesto passa para **Sem ação**.
+
+Os gestos são reconhecidos localmente e usam os mesmos comandos digitais do protocolo existente. Não usam câmera nem sensores de movimento. As preferências ficam em `arcarini-controls` no armazenamento local, separadas do endereço/UUIDs da conexão.
 
 ## Visual retrô
 

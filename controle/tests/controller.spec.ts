@@ -182,3 +182,107 @@ test('two independent touch sticks work together with an action button', async (
   await expect(right).toBeVisible();
   await context.close();
 });
+
+test('classic profiles persist, expose only their own controls and keep touch targets usable', async ({ page }) => {
+  for (const [name,count] of [['Nintendinho',8],['Super Nintendo',12],['Arcarini',14]] as const) {
+    await page.setViewportSize({width:844,height:390});
+    await page.getByRole('button',{name:'Modelo de controle',exact:true}).click();
+    await page.screenshot({path:`test-results/model-picker.png`});
+    await page.getByRole('button',{name:`Usar ${name}`,exact:true}).click();
+    await page.reload();
+    for(const size of [{width:844,height:390},{width:568,height:320},{width:740,height:280}]){
+      await page.setViewportSize(size);
+      const classic=name!=='Arcarini';
+      expect(await page.locator('.gamepad button:visible').count()).toBe(classic ? count : size.width>=660 ? 14:10);
+      if(classic)await expect(page.getByRole('group',{name:'Analógico esquerdo',exact:true})).toHaveCount(0);
+      const bounds=await page.locator('.gamepad button:visible').evaluateAll(buttons=>buttons.map(button=>{const b=button.getBoundingClientRect();const hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return {x:b.x,y:b.y,w:b.width,h:b.height,reachable:button===hit||button.contains(hit)}}));
+      for(const b of bounds){expect(b.x).toBeGreaterThanOrEqual(0);expect(b.y).toBeGreaterThanOrEqual(0);expect(b.x+b.w).toBeLessThanOrEqual(size.width);expect(b.y+b.h).toBeLessThanOrEqual(size.height);expect(b.w).toBeGreaterThanOrEqual(44);expect(b.h).toBeGreaterThanOrEqual(38);expect(b.reachable).toBe(true);}
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(size.width);
+      await page.screenshot({path:`test-results/profile-${name}-${size.width}.png`});
+    }
+  }
+});
+
+test('profile changes release held commands and block unsupported hidden buttons', async ({ page }) => {
+  await page.getByRole('button',{name:'Conexão',exact:true}).click();await page.getByRole('tab',{name:'Wi-Fi'}).click();
+  await page.getByRole('textbox',{name:'Endereço do console',exact:true}).fill('ws://localhost:3101');await page.getByRole('button',{name:'Conectar console',exact:true}).click();
+  await expect(page.getByText('Console conectado',{exact:true})).toBeVisible();
+  await page.keyboard.down('j');
+  await expect.poll(()=>packets.at(-1)).toEqual({b:'X',v:1});
+  await page.getByRole('button',{name:'Modelo de controle',exact:true}).click();
+  await expect.poll(()=>packets.at(-1)).toEqual({b:'X',v:0});
+  await page.getByRole('button',{name:'Usar Nintendinho',exact:true}).click();await page.keyboard.up('j');
+  const before=packets.length;await page.keyboard.press('j');expect(packets.length).toBe(before);
+  await page.keyboard.press('k');await expect.poll(()=>packets.slice(-2)).toEqual([{b:'A',v:1},{b:'A',v:0}]);
+});
+
+test('configurable screen gestures send tap, swipe and hold commands with safe releases', async ({ page }) => {
+  await page.getByRole('button',{name:'Conexão',exact:true}).click();await page.getByRole('tab',{name:'Wi-Fi'}).click();
+  await page.getByRole('textbox',{name:'Endereço do console',exact:true}).fill('ws://localhost:3101');await page.getByRole('button',{name:'Conectar console',exact:true}).click();
+  await expect(page.getByText('Console conectado',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Configurar gestos',exact:true}).click();
+  await page.getByRole('switch',{name:'Ativar gestos na tela',exact:true}).click();
+  await page.getByRole('combobox',{name:'Deslizar para cima',exact:true}).selectOption('X');
+  await page.getByRole('slider',{name:'Tempo do toque longo',exact:true}).fill('250');
+  await page.getByRole('button',{name:'Pronto',exact:true}).click();
+  const pad=page.getByRole('region',{name:'Área de gestos',exact:true});await expect(pad).toBeVisible();
+  await pad.click();await expect.poll(()=>packets.slice(-2)).toEqual([{b:'A',v:1},{b:'A',v:0}]);
+  const taps=packets.filter(p=>p.b==='A'&&p.v===1).length;
+  await pad.dblclick();await expect.poll(()=>packets.filter(p=>p.b==='A'&&p.v===1).length).toBe(taps+2);
+  await expect.poll(()=>packets.at(-1)).toEqual({b:'A',v:0});
+  const box=(await pad.boundingBox())!,cx=box.x+box.width/2,cy=box.y+box.height/2;
+  await page.mouse.move(cx,cy);await page.mouse.down();await page.mouse.move(cx,cy-90,{steps:4});
+  await expect.poll(()=>packets.at(-1)).toEqual({b:'X',v:1});await page.mouse.up();await expect.poll(()=>packets.at(-1)).toEqual({b:'X',v:0});
+  await page.mouse.move(cx,cy);await page.mouse.down();await expect.poll(()=>packets.at(-1)).toEqual({b:'B',v:1});
+  await page.keyboard.down('l');await page.mouse.up();
+  await expect(page.getByRole('button',{name:'Botão B',exact:true})).toHaveAttribute('aria-pressed','true');
+  expect(packets.at(-1)).toEqual({b:'B',v:1});await page.keyboard.up('l');await expect.poll(()=>packets.at(-1)).toEqual({b:'B',v:0});
+  await page.mouse.move(cx,cy);await page.mouse.down();await page.mouse.move(cx+90,cy);
+  await expect.poll(()=>packets.at(-1)).toEqual({b:'RIGHT',v:1});await page.evaluate(()=>window.dispatchEvent(new Event('blur')));
+  await expect.poll(()=>packets.at(-1)).toEqual({b:'RIGHT',v:0});await page.mouse.up();
+  await page.getByRole('button',{name:'Configurar gestos',exact:true}).click();
+  await expect(page.getByRole('combobox',{name:'Deslizar para cima',exact:true})).toHaveValue('X');
+  await page.getByRole('button',{name:'Pronto',exact:true}).click();await page.reload();await expect(pad).toBeVisible();
+});
+
+test('gesture layouts fit each classic profile and options respect the selected buttons', async ({ page }) => {
+  for(const name of ['Super Nintendo','Nintendinho']){
+    await page.setViewportSize({width:844,height:390});
+    await page.getByRole('button',{name:'Modelo de controle',exact:true}).click();await page.getByRole('button',{name:`Usar ${name}`,exact:true}).click();
+    await page.getByRole('button',{name:'Configurar gestos',exact:true}).click();
+    const enabled=page.getByRole('switch',{name:'Ativar gestos na tela',exact:true});if(await enabled.getAttribute('aria-checked')==='false')await enabled.click();
+    const choices=await page.getByRole('combobox',{name:'Toque',exact:true}).locator('option').evaluateAll(options=>options.map(option=>(option as HTMLOptionElement).value));
+    expect(choices.includes('L2')).toBe(false);expect(choices.includes('X')).toBe(name==='Super Nintendo');
+    await page.getByRole('button',{name:'Pronto',exact:true}).click();
+    for(const size of [{width:844,height:390},{width:568,height:320},{width:740,height:280}]){
+      await page.setViewportSize(size);await expect(page.getByRole('region',{name:'Área de gestos',exact:true})).toBeVisible();
+      await expect(page.getByRole('button',{name:'Botão UP',exact:true})).not.toBeVisible();
+      const hit=await page.getByRole('region',{name:'Área de gestos',exact:true}).evaluate(pad=>{const b=pad.getBoundingClientRect();const target=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return pad===target||pad.contains(target)});
+      expect(hit).toBe(true);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(size.width);
+      await page.screenshot({path:`test-results/gestures-${name}-${size.width}.png`});
+    }
+  }
+});
+
+test('touch gestures combine with action buttons and cancellation creates no phantom tap or hold', async ({ browser }) => {
+  const context=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
+  const page=await context.newPage();await page.goto('/');
+  await page.getByRole('button',{name:'Conexão',exact:true}).click();await page.getByRole('tab',{name:'Wi-Fi'}).click();
+  await page.getByRole('textbox',{name:'Endereço do console',exact:true}).fill('ws://localhost:3101');await page.getByRole('button',{name:'Conectar console',exact:true}).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('button',{name:'Configurar gestos',exact:true}).click();await page.getByRole('switch',{name:'Ativar gestos na tela',exact:true}).click();await page.getByRole('button',{name:'Pronto',exact:true}).click();
+  const g=(await page.getByRole('region',{name:'Área de gestos',exact:true}).boundingBox())!,a=(await page.getByRole('button',{name:'Botão A',exact:true}).boundingBox())!;
+  const point={x:g.x+g.width/2,y:g.y+g.height/2,id:1},action={x:a.x+a.width/2,y:a.y+a.height/2,id:2};
+  const client=await context.newCDPSession(page);
+  await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point,action]});
+  await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...point,x:point.x+80},action]});
+  await expect.poll(()=>packets.some(p=>p.b==='RIGHT'&&p.v===1)).toBe(true);await expect.poll(()=>packets.some(p=>p.b==='A'&&p.v===1)).toBe(true);
+  await client.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+  await expect.poll(()=>packets.filter(p=>p.b==='RIGHT').at(-1)).toEqual({b:'RIGHT',v:0});await expect.poll(()=>packets.filter(p=>p.b==='A').at(-1)).toEqual({b:'A',v:0});
+  const count=packets.length;
+  await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...point,id:3}]});await client.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+  // Wait past the hold deadline to detect any timer that escaped cancellation.
+  await page.waitForTimeout(450);expect(packets.length).toBe(count);
+  await context.close();
+});
