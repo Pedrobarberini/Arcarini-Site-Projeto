@@ -44,7 +44,7 @@ Cada pressionamento ou soltura produz um objeto JSON UTF-8 em uma mensagem WebSo
 
 O console deve manter o estado independente de cada botão para permitir combinações. Ao receber uma soltura, deve remover o botão do estado ativo. O firmware deve liberar todos os botões quando a conexão cair e implementar um watchdog para perda abrupta de comunicação; a página pode ser encerrada sem conseguir enviar a última soltura. Autenticação, autorização e criptografia da conexão Wi-Fi devem ser definidas na integração com o console; não exponha este protocolo de desenvolvimento diretamente à internet.
 
-O app libera os botões ao perder foco, ocultar a aba, colocar o app nativo em segundo plano, cancelar um toque, abrir um modal, trocar de página ou desconectar manualmente. A interface mostra o número de pressionamentos, duração da sessão e tipo de conexão. Não inventa telemetria de bateria ou latência. Os dois elementos circulares inferiores do gamepad são decorativos; esta versão envia comandos digitais, sem eixos analógicos.
+O app libera os botões ao perder foco, ocultar a aba, colocar o app nativo em segundo plano, cancelar um toque, abrir um modal, trocar de página ou desconectar manualmente. A tela de jogo é horizontal e mostra somente os botões digitais, com alvos de toque ampliados e sem carcaça ou analógicos decorativos. Conexão, histórico e preferências ficam em diálogos, acessíveis pela barra compacta. O histórico mostra o número de pressionamentos e a duração da sessão. Não há telemetria de bateria ou latência, nem eixos analógicos.
 
 ## Teclado
 
@@ -104,7 +104,9 @@ Neste ambiente foram verificados a compilação web, a sincronização dos dois 
 - Para consoles locais com `ws://`, Android permite tráfego sem TLS e iOS inclui a exceção ATS para conteúdo da WebView e rede local. Prefira `wss://` com certificado confiável quando o console oferecer TLS.
 - A resposta tátil usa Haptics nativo; na web usa `navigator.vibrate` quando disponível.
 - O evento nativo `appStateChange` libera os botões ao ir para segundo plano. Não há modo de execução Bluetooth em background; o console ainda precisa do watchdog descrito no protocolo.
-- A interface respeita as áreas seguras da tela para recortes, barras do sistema e indicador de início.
+- A interface respeita as áreas seguras da tela para recortes, barras do sistema e indicador de início. Android e iOS estão configurados para orientação horizontal.
+- Na web, telas verticais de até 900 px de largura mostram uma indicação para girar o aparelho. O botão de tela cheia tenta bloquear a orientação horizontal quando o navegador permite; Safari e outros navegadores podem exigir a rotação manual.
+- Ao mudar de orientação, o app libera todas as entradas. Toques simultâneos permitem combinar direcional e ações.
 
 
 ## Publicação no GitHub Pages
