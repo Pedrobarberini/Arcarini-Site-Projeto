@@ -87,10 +87,15 @@ O app centraliza os analógicos e libera os botões ao perder foco, ocultar a ab
 - `capacitor.config.ts`: identidade do app, ativos web e configuração nativa.
 - `android/` e `ios/`: projetos nativos gerados pelo Capacitor.
 - `src/style.css`: interface responsiva e gamepad.
+- `src/retro.css`: tema 8-bit, tipografia pixelada, neutros NES e cores de ação do Super Nintendo.
 - `tests/`: verificações de interação e transporte.
 
 Para integração final com o hardware, confirme os UUIDs BLE, endereço WebSocket e protocolo de entrada com a equipe do console. A conexão com um console físico ainda precisa ser validada.
 
+
+## Visual retrô
+
+O controle mantém a identidade arcarini com uma estética 8-bit: base cinza clara, barra superior escura, detalhes vermelhos e fonte pixelada local. Os botões seguem a disposição do Super Nintendo: X azul acima, Y verde à esquerda, A vermelho à direita e B amarelo abaixo. Os dois analógicos continuam independentes e respondem ao arraste e ao multitoque.
 
 ## Web + Capacitor
 

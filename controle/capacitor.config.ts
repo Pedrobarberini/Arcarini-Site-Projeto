@@ -4,13 +4,13 @@ const config: CapacitorConfig = {
   appId: 'com.arcarini.controller',
   appName: 'arcarini',
   webDir: 'dist',
-  backgroundColor: '#14151b',
+  backgroundColor: '#e4e1d7',
   // Local consoles can expose ws:// without a TLS certificate. The app loads
   // bundled assets only; never point server.url at a remote development server.
   server: { androidScheme: 'http', cleartext: true },
   ios: { contentInset: 'never' },
   plugins: {
-    SystemBars: { style: 'DARK', insetsHandling: 'css', initialViewportFitValueHint: 'cover' },
+    SystemBars: { style: 'LIGHT', insetsHandling: 'css', initialViewportFitValueHint: 'cover' },
     BluetoothLe: {
       displayStrings: {
         scanning: 'Buscando consoles…',

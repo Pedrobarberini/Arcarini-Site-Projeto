@@ -1,0 +1,120 @@
+/* Original arcarini theme inspired by NES neutrals and Super Nintendo colors. */
+:root {
+  --pixel-font: 'Press Start 2P', monospace;
+  --retro-paper: #e4e1d7;
+  --retro-ink: #292c33;
+  --retro-red: #c63732;
+  --purple: var(--retro-red);
+  --muted: #666a6c;
+  --border: #bab8ae;
+  --green: #347449;
+  color: var(--retro-ink);
+  background: var(--retro-paper);
+}
+.play-app {
+  background: repeating-linear-gradient(0deg, transparent 0 3px, #373a4005 3px 4px), var(--retro-paper);
+}
+.play-toolbar { background: #292c33; border-bottom: 4px solid #b9b8b0; }
+.brand { color: #f1eee5; font-family: var(--pixel-font); font-size: 16px; font-weight: 400; letter-spacing: -1px; }
+.brand-dot { color: #ee5149; }
+.brand-symbol i, .brand-symbol b { background: #ee5149; }
+.brand-symbol b { border-radius: 0; }
+.brand::after { content: '8-BIT'; color: #e2bd55; border: 1px solid #6d6c68; padding: 6px; margin-left: 5px; font-size: 7px; letter-spacing: 0; }
+.session-badge { color: #c0c0b9; }
+.session-badge > span { border-radius: 0; background: #81847e; }
+.session-badge.live { color: #b9d88c; }
+.session-badge.live > span { background: #b9d88c; }
+.session-badge.demo { color: #ebcb6b; }
+.session-badge.demo > span { background: #ebcb6b; }
+.icon-button { color: #c3c5be; border-radius: 2px; }
+.icon-button:hover { background: #41464b; color: #fff8eb; }
+.toolbar-connect { border: 2px solid #9c2b27; border-radius: 2px; color: #fff5e9; background: var(--retro-red); box-shadow: 0 3px 0 #101217; }
+.toolbar-connect:hover { background: #df4540; }
+.play-stage::after { content: ''; position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%); width: 72px; height: 4px; background: linear-gradient(90deg,#247654 0 25%,#2f66b3 25% 50%,#e0b940 50% 75%,#c83b35 75%); pointer-events: none; }
+.gamepad button {
+  --button-fill: #34373e;
+  --button-ink: #f4f0e7;
+  --button-edge: #191c22;
+  background: var(--button-fill);
+  color: var(--button-ink);
+  border-color: var(--button-edge);
+  border-width: 3px;
+  box-shadow: 0 5px 0 #8c8d87, inset 0 2px 0 #ffffff18;
+}
+.gamepad button:hover { background: var(--button-fill); border-color: var(--button-edge); filter: brightness(1.08); }
+.gamepad button[aria-pressed=true] {
+  background: var(--button-fill)!important;
+  color: var(--button-ink)!important;
+  border-color: var(--button-edge)!important;
+  box-shadow: 0 1px 0 #85867d, inset 0 3px 0 #0002!important;
+  transform: translateY(4px);
+  filter: brightness(.83);
+}
+.gamepad .shoulders button {
+  --button-fill: #cfcdc4;
+  --button-ink: #44484a;
+  --button-edge: #8a8c84;
+  background: var(--button-fill); color: var(--button-ink); border-color: var(--button-edge);
+  border-radius: 3px; font-family: var(--pixel-font); font-size: clamp(12px,1.6cqw,18px); font-weight: 400; letter-spacing: 0;
+}
+.gamepad .shoulders .trigger { --button-fill: #b8b9b1; --button-ink: #4c5050; --button-edge: #8c8d86; }
+.gamepad .menu-button {
+  --button-fill: #44484b;
+  --button-edge: #292d31;
+  border-radius: 3px!important; font-family: var(--pixel-font); font-size: 10px; letter-spacing: 0; font-weight: 400;
+  color: var(--button-ink); border-color: var(--button-edge);
+}
+.gamepad .start-button { --button-fill: #3d4146; }
+.start-button > span:last-child { color: #dfcfab; }
+.gamepad .dpad button { border-radius: 3px; }
+.gamepad .dpad svg { stroke-width: 3.3; stroke-linecap: square; stroke-linejoin: miter; }
+.gamepad .face { font-family: var(--pixel-font); font-size: clamp(22px,3.8cqw,38px); font-weight: 400; border-width: 3px; }
+.gamepad .face-x { --button-fill:#2f66b3; --button-edge:#1d4478; grid-column:2; grid-row:1; background:var(--button-fill)!important; color:var(--button-ink)!important; border-color:var(--button-edge)!important; }
+.gamepad .face-y { --button-fill:#247654; --button-edge:#174d37; grid-column:1; grid-row:2; background:var(--button-fill)!important; color:var(--button-ink)!important; border-color:var(--button-edge)!important; }
+.gamepad .face-a { --button-fill:#c83b35; --button-edge:#8b2623; grid-column:3; grid-row:2; background:var(--button-fill)!important; color:var(--button-ink)!important; border-color:var(--button-edge)!important; }
+.gamepad .face-b { --button-fill:#e0b940; --button-edge:#a48222; --button-ink:#292c33; grid-column:2; grid-row:3; background:var(--button-fill)!important; color:var(--button-ink)!important; border-color:var(--button-edge)!important; }
+.analog-stick { background:#cfcdc3; border:3px solid #9b9e94; box-shadow: inset 0 4px 0 #babcb2,0 3px 0 #f7f5eb; }
+.analog-stick:active { border-color: var(--retro-red); }
+.stick-track { border:2px dashed #a8aaa0; }
+.stick-thumb { background:#3a3e44; border:3px solid #20252a; box-shadow:0 5px 0 #92958b,inset 0 3px 0 #666b6d; color:#eeebe0; font-family:var(--pixel-font); font-size:clamp(17px,2.7cqw,25px); font-weight:400; }
+.primary,.secondary { border-width:2px; border-radius:2px; box-shadow:0 3px 0 #b2b1a6; }
+.primary { color:#fff8ed; background:var(--retro-red); border-color:#8b2826; }
+.primary:hover { background:#dc4840; }
+.secondary { background:#d5d3c9; color:#383c40; border-color:#92958b; }
+.secondary:hover { background:#efede2; }
+dialog { color:#2b3034; background:#f0ede2; border:3px solid #51574f; border-radius:2px; box-shadow:7px 7px 0 #15191777; }
+dialog::backdrop { background:#1c242ac9; backdrop-filter:blur(3px); }
+.modal-head h2 { font-family:var(--pixel-font); font-size:14px; font-weight:400; letter-spacing:-.5px; line-height:1.8; }
+.modal-head .icon-button { color:#555e58; }
+.modal-head .icon-button:hover { color:#1c2923; background:#d3d7c7; }
+.console-name { font-family:var(--pixel-font); font-size:14px; line-height:1.8; }
+.transport-tabs { background:#d4d5c9; border:2px solid #b3b7a7; border-radius:2px; }
+.transport-tabs button { color:#4b594c; border-radius:0; }
+.transport-tabs button[aria-selected=true] { background:#3d4a42; color:#f3efdf; }
+.configure,.text-button { color:#9d322c; }
+.connection-safety { color:#616e60; }
+.demo-invite button { color:#a23029; font-weight:600; }
+.connection-field,.form-label { color:#485447; }
+.connection-field input,.form-label input { background:#faf8ec; color:#26382c; border:2px solid #b0b6a3; border-radius:2px; }
+.field-hint { color:#6a7462; }
+.error { color:#8b2726; background:#f4dcd0; border:2px solid #c47b67; border-radius:2px; }
+.disconnect-button { background:#5c302c; border-color:#42201e; color:#fff0df; }
+.shortcut-list kbd { color:#334832; background:#e2e8cf; border:2px solid #afba96; border-radius:0; }
+.purple,.activity-icon,.help-steps b { color:#526644; background:#dde4cb; border-radius:2px; }
+.toggle { background:#b7bcac; border-radius:2px; }
+.toggle > span { background:#647256; border-radius:0; }
+.toggle[aria-checked=true] { background:#42714b; }
+.toggle[aria-checked=true] > span { background:#eef1dc; }
+.count-badge { color:#526547; background:#dce3cd; border-radius:0; }
+.activity-list time,.empty-state,.help-steps p,.help-note { color:#69735f; }
+.help-note { background:#e2e5d6; border-color:#b8c1a9; border-radius:0; }
+.toast { color:#eff3e1; background:#344c38; border:2px solid #192f21; border-radius:0; box-shadow:4px 4px 0 #0004; }
+.toast > button { color:#d1ddbb; }
+.orientation-gate h1 { font-family:var(--pixel-font); font-size:clamp(16px,4vw,23px); line-height:1.9; letter-spacing:-.5px; max-width:550px; }
+.orientation-gate p { color:#707169; }
+.orientation-gate > svg { color:var(--retro-red); stroke-linecap:square; stroke-width:2.5; }
+@media(max-width:1100px) { .brand::after {display:none;} }
+@media(max-height:600px) { .brand{font-size:13px;letter-spacing:-.7px}.gamepad .face{font-size:25px}.gamepad .menu-button{font-size:9px;letter-spacing:0}.gamepad .shoulders button{font-size:12px} }
+@media(max-width:720px) and (orientation:landscape) { .brand{font-size:12px;letter-spacing:-.8px}.gamepad .face{font-size:23px}.gamepad .menu-button{font-size:8px} }
+@media(max-width:659px) and (orientation:landscape) { .gamepad .menu-button{font-size:8px;letter-spacing:-.4px} }
+@media(orientation:portrait) and (max-width:900px) { .brand{font-size:12px;letter-spacing:-.6px}.modal-head h2{font-size:13px}.orientation-gate h1{font-size:19px} }
